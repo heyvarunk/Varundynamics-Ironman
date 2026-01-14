@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Varun Dynamics - Iron Man Edition</title>
+    
+    <!-- SECURITY PROTOCOLS -->
+    <script>
+        // Disable Right Click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Disable Inspect Element & View Source Shortcuts
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123) return false; // F12
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false; // Ctrl+Shift+I
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false; // Ctrl+Shift+C
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; // Ctrl+Shift+J
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; // Ctrl+U
+            if (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) return false; // Ctrl+S
+        }
+
+        // AGGRESSIVE ANTI-DEBUGGER
+        // If someone opens DevTools, this loop triggers a 'debugger' breakpoint repeatedly,
+        // freezing their inspection window.
+        setInterval(function(){ 
+            console.log('%cSTOP', 'color: red; font-size: 50px; font-weight: bold;'); 
+            console.clear(); 
+            debugger; 
+        }, 100);
+    </script>
+
+    <!-- DEPENDENCIES -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS Removed -->
+    
+    <style>
+        /* MINIFIED STYLES */
+        .opera-scope *{box-sizing:border-box;margin:0;padding:0;user-select:none}#opera-wrapper{position:relative;width:100%;height:100%;min-height:600px;background-color:#000;color:#00f3ff;font-family:'Rajdhani',sans-serif;overflow:hidden;isolation:isolate;border-radius:8px}#viewer-container{width:100%;height:100%;background:radial-gradient(circle at center,#050a14 0%,#000000 100%);position:absolute;top:0;left:0;z-index:1}model-viewer{position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;--poster-color:transparent;outline:none;transition:filter 0.3s ease}.xray-active{filter:grayscale(100%) contrast(200%) brightness(0.7) invert(100%) drop-shadow(0 0 5px #00f3ff)}#hologram-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:20;opacity:0.8;filter:drop-shadow(0 0 10px #00f3ff)}#mind-map-overlay{position:absolute;inset:0;pointer-events:none;z-index:15;opacity:0;transition:opacity 0.5s ease;display:flex;justify-content:center;align-items:center}#mind-map-overlay.visible{opacity:1}.mind-node{position:absolute;padding:10px 20px;background:rgba(0,10,20,0.8);border:1px solid #00f3ff;color:#fff;font-family:'Orbitron',sans-serif;font-size:12px;border-radius:4px;box-shadow:0 0 20px rgba(0,243,255,0.2);transition:all 0.3s ease}.mind-node::before{content:'';position:absolute;background:#00f3ff;height:1px;width:50px;top:50%;box-shadow:0 0 5px #00f3ff}.node-tl{top:20%;left:20%;transform:translate(-50%,-50%)}.node-tl::before{left:100%;width:60px;transform-origin:left;transform:rotate(20deg)}.node-tr{top:20%;right:20%;transform:translate(50%,-50%)}.node-tr::before{right:100%;width:60px;transform-origin:right;transform:rotate(-20deg)}.node-bl{bottom:20%;left:20%;transform:translate(-50%,50%)}.node-bl::before{left:100%;width:60px;transform-origin:left;transform:rotate(-20deg)}.node-br{bottom:20%;right:20%;transform:translate(50%,50%)}.node-br::before{right:100%;width:60px;transform-origin:right;transform:rotate(20deg)}.node-title{color:#00f3ff;font-weight:bold;margin-bottom:4px}.node-data{font-family:'Rajdhani';font-size:14px;color:#ccc}.hud-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;background:linear-gradient(rgba(0,243,255,0.03) 1px,transparent 1px) 0 0 / 50px 50px,linear-gradient(90deg,rgba(0,243,255,0.03) 1px,transparent 1px) 0 0 / 50px 50px}.scan-line{position:absolute;top:0;left:0;width:100%;height:2px;background:#00f3ff;box-shadow:0 0 15px #00f3ff;opacity:0;pointer-events:none;z-index:15}.scanning .scan-line{opacity:1;animation:scanAnim 2s ease-in-out infinite}@keyframes scanAnim{0%{top:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}.top-bar{position:absolute;top:0;left:0;width:100%;height:80px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;background:linear-gradient(to bottom,rgba(0,0,0,0.9),transparent);z-index:50;pointer-events:auto}.brand{display:flex;align-items:center;gap:10px}.brand-icon{width:30px;height:30px;border:2px solid #00f3ff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(0,243,255,0.3)}.brand-text h1{font-family:'Orbitron',sans-serif;font-size:18px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 10px rgba(0,243,255,0.5);margin:0}.brand-text p{font-size:10px;opacity:0.7;letter-spacing:3px;color:#fff;margin:0}.controls-area{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.btn-sci-fi{background:rgba(0,20,40,0.6);border:1px solid rgba(0,243,255,0.3);color:#00f3ff;padding:8px 12px;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1px;cursor:pointer;transition:all 0.3s ease;display:flex;align-items:center;gap:5px;clip-path:polygon(10% 0,100% 0,100% 70%,90% 100%,0 100%,0 30%);white-space:nowrap}.btn-sci-fi:hover{background:rgba(0,243,255,0.2);box-shadow:0 0 15px rgba(0,243,255,0.4);border-color:#fff}.control-popup{position:absolute;top:80px;left:20px;width:280px;max-width:80%;max-height:calc(100% - 100px);overflow-y:auto;background:rgba(5,10,20,0.85);backdrop-filter:blur(10px);border:1px solid rgba(0,243,255,0.2);border-left:4px solid #00f3ff;padding:20px;z-index:45;transform:translateX(-120%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1)}.control-popup::-webkit-scrollbar{width:5px}.control-popup::-webkit-scrollbar-track{background:rgba(0,0,0,0.3)}.control-popup::-webkit-scrollbar-thumb{background:#00f3ff;border-radius:10px}.control-popup.visible{transform:translateX(0)}.popup-header{font-family:'Orbitron',sans-serif;font-size:14px;color:#fff;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;margin-bottom:15px;display:flex;justify-content:space-between}.popup-subheader{font-size:10px;color:#00f3ff;margin-top:15px;margin-bottom:5px;text-transform:uppercase;letter-spacing:1px;font-weight:bold;border-top:1px solid rgba(255,255,255,0.05);padding-top:5px}.gesture-item{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:5px;border-radius:4px;transition:background 0.2s;opacity:0.5}.gesture-item.active{background:linear-gradient(90deg,rgba(0,243,255,0.2),transparent);opacity:1;border-left:2px solid #00f3ff}.gesture-icon{font-size:20px;width:30px;text-align:center}.gesture-label{font-weight:bold;font-size:14px;color:#fff}.gesture-desc{font-size:10px;color:#aaa}.camera-window{position:absolute;bottom:20px;right:20px;width:200px;height:150px;background:rgba(0,10,20,0.9);border:2px solid #00f3ff;z-index:45;display:none;flex-direction:column;border-radius:8px;overflow:hidden}.camera-window.visible{display:flex}.cam-header{background:rgba(0,243,255,0.1);color:#fff;font-size:10px;padding:5px 10px;display:flex;justify-content:space-between;text-transform:uppercase;font-family:'Orbitron',sans-serif}#output_canvas{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.status-center{position:absolute;top:100px;left:50%;transform:translateX(-50%);z-index:40;width:100%;text-align:center;pointer-events:none}.status-badge{display:inline-block;background:rgba(0,0,0,0.7);border:1px solid #00f3ff;color:#00f3ff;padding:8px 20px;font-family:'Orbitron',sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;opacity:0;transition:opacity 0.3s;box-shadow:0 0 15px rgba(0,243,255,0.3)}.status-badge.visible{opacity:1}#virtual-cursor{position:absolute;width:40px;height:40px;border:2px dashed #00f3ff;border-radius:50%;pointer-events:none;z-index:100;transform:translate(-50%,-50%);display:none;animation:rotateCursor 4s linear infinite;box-shadow:0 0 10px #00f3ff}#virtual-cursor.active{display:block}#virtual-cursor.mode-grab{border-color:#00ff00;border-style:solid;background:rgba(0,255,0,0.1)}#virtual-cursor.mode-zoom{border-color:#ffaa00;height:80px;width:10px;border-radius:4px}#virtual-cursor.mode-target{border-color:#ff0055;width:30px;height:30px}@keyframes rotateCursor{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}.welcome-screen{position:absolute;inset:0;background:rgba(0,0,0,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;padding:20px}.welcome-btn{margin-top:30px;background:transparent;border:2px solid #00f3ff;color:#00f3ff;padding:15px 40px;font-size:18px;font-family:'Orbitron',sans-serif;cursor:pointer;text-transform:uppercase;letter-spacing:2px;transition:0.3s}.welcome-btn:hover{background:#00f3ff;color:#000;box-shadow:0 0 30px #00f3ff}#input_video{display:block;position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1;top:0;left:0}
+    </style>
+</head>
+<body>
+
+    <div id="opera-wrapper" class="opera-scope">
+        <div id="virtual-cursor"></div>
+        <div class="status-center">
+            <div id="statusBadge" class="status-badge">SYSTEM INITIALIZED</div>
+        </div>
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="welcome-screen">
+            <div style="text-align:center;">
+                <div style="font-size: 50px; color: #00f3ff; margin-bottom: 20px;">
+                    <i data-lucide="cpu"></i>
+                </div>
+                <h1 style="font-family: 'Orbitron'; font-size: 28px; color: white; margin-bottom: 10px; line-height: 1.2;">VARUN DYNAMICS<br>ELON MUSK IRON MAN DESIGN</h1>
+                <p style="color: #888; letter-spacing: 2px; text-transform: uppercase; font-size: 12px;">Neural Link Interface</p>
+                <button class="welcome-btn" onclick="_0xInit()">
+                    <i data-lucide="power" style="vertical-align: middle; margin-right: 8px;"></i>
+                    Initialize System
+                </button>
+            </div>
+        </div>
+        <video id="input_video" playsinline></video>
+        <input type="file" id="file-upload" accept=".glb,.gltf" style="display:none">
+        <div class="top-bar">
+            <div class="brand">
+                <div class="brand-icon"><i data-lucide="plane" color="#00f3ff" size="18"></i></div>
+                <div class="brand-text">
+                    <h1>VARUN DYNAMICS</h1>
+                    <p id="modelNameDisplay">IRON MAN</p>
+                </div>
+            </div>
+            <div class="controls-area">
+                <button class="btn-sci-fi" onclick="_0xTrigUp()"><i data-lucide="upload" size="14"></i> UPLOAD</button>
+                <button class="btn-sci-fi" onclick="_0xTogPop()"><i data-lucide="command" size="14"></i> CONTROLS</button>
+                <button class="btn-sci-fi" onclick="_0xTogCam()"><i data-lucide="video" size="14"></i> LIVE FEED</button>
+                <button class="btn-sci-fi" onclick="_0xReset()"><i data-lucide="rotate-ccw" size="14"></i> RESET</button>
+            </div>
+        </div>
+        <div id="controlPopup" class="control-popup">
+            <div class="popup-header"><span>GESTURE PROTOCOLS</span><i data-lucide="activity" size="14" color="#00f3ff"></i></div>
+            <div class="popup-subheader">One-Handed</div>
+            <div id="g-open" class="gesture-item"><div class="gesture-icon">✋</div><div><div class="gesture-label">ROTATE</div><div class="gesture-desc">Open Hand</div></div></div>
+            <div id="g-fist" class="gesture-item"><div class="gesture-icon">✊</div><div><div class="gesture-label">PAN MOVE</div><div class="gesture-desc">Closed Fist</div></div></div>
+            <div id="g-pinch" class="gesture-item"><div class="gesture-icon">👌</div><div><div class="gesture-label">ZOOM IN/OUT</div><div class="gesture-desc">Pinch + Move Hand Up/Down</div></div></div>
+            <div class="popup-subheader">Two-Handed</div>
+            <div id="g-2-zoom" class="gesture-item"><div class="gesture-icon">🙌</div><div><div class="gesture-label">POWER ZOOM</div><div class="gesture-desc">Hands Apart/Close</div></div></div>
+            <div id="g-2-fist" class="gesture-item"><div class="gesture-icon">🤜🤛</div><div><div class="gesture-label">STEERING</div><div class="gesture-desc">Two Fists (Roll)</div></div></div>
+            <div id="g-2-thumb" class="gesture-item"><div class="gesture-icon">👍👍</div><div><div class="gesture-label">RESET</div><div class="gesture-desc">Two Thumbs Up</div></div></div>
+            <div class="popup-subheader">Advanced</div>
+            <div id="g-peace" class="gesture-item"><div class="gesture-icon">✌️</div><div><div class="gesture-label">CHANGE PAINT</div><div class="gesture-desc">Peace Sign</div></div></div>
+            <div id="g-cross" class="gesture-item"><div class="gesture-icon">🙅‍♂️</div><div><div class="gesture-label">MIND MAP</div><div class="gesture-desc">Cross Wrists</div></div></div>
+        </div>
+        <div id="cameraWindow" class="camera-window">
+            <div class="cam-header"><span>OPTICAL SENSOR</span><span style="color: #00f3ff">REC ●</span></div>
+            <div class="cam-feed"><canvas id="output_canvas"></canvas></div>
+        </div>
+        <div id="viewer-container">
+            <canvas id="hologram-canvas"></canvas>
+            <div id="mind-map-overlay">
+                <div class="mind-node node-tl"><div class="node-title">SYSTEMS</div><div class="node-data">Avionics: Online<br>Hydraulics: Active<br>Power: 98%</div></div>
+                <div class="mind-node node-tr"><div class="node-title">GEOMETRY</div><div class="node-data">Poly Count: High<br>Materials: PBR<br>Scale: 1:1</div></div>
+                <div class="mind-node node-bl"><div class="node-title">STATUS</div><div class="node-data">Integrity: 100%<br>Fuel: N/A<br>Payload: Empty</div></div>
+                <div class="mind-node node-br"><div class="node-title">ENVIRONMENT</div><div class="node-data">Lighting: Studio<br>Gravity: 1G<br>Atmosphere: None</div></div>
+            </div>
+            <div class="scan-line"></div>
+            <div class="hud-overlay"></div>
+            <model-viewer 
+                id="main-model"
+                src="https://raw.githubusercontent.com/heyvarunk/124/main/Tu%20160%20Blackjack%20v4%20v2.glb"
+                alt="Tu-160"
+                camera-controls
+                shadow-intensity="1.5"
+                environment-image="neutral"
+                exposure="1.5"
+                camera-orbit="45deg 55deg 105%"
+                min-camera-orbit="auto auto 5%"
+                max-camera-orbit="auto auto 200%"
+                interpolation-decay="100"
+                interaction-prompt="none">
+            </model-viewer>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var _0x1a = null; 
+            var _0x2b = null; 
+            var _0x3c = null; 
+            var _0x4d = null; 
+            var _0x5e = null; 
+            var _0x6f = null; 
+            var _0x7g = null; 
+            var _0x8h = null; 
+            var _0x9i = { x: 0.5, y: 0.5 };
+            var _0xAj = 105; 
+            var _0xBk = 0.05; 
+            var _0xCl = 0; 
+            var _0xDm = false; 
+            var _0xEn = false; 
+            var _0xFo = 0; 
+            var _0xGp = [[1, 1, 1, 1], [0.1, 0.1, 0.1, 1], [0.2, 0.3, 0.5, 1], [0.6, 0.5, 0.3, 1]];
+            var _0xHq = 0;
+
+            const _S = {
+                v: 'visible',
+                a: 'active',
+                s: 'scanning',
+                m: 'main-model',
+                c: 'virtual-cursor',
+                sb: 'statusBadge',
+                cp: 'controlPopup',
+                vc: 'viewer-container',
+                hc: 'hologram-canvas',
+                mm: 'mind-map-overlay'
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                lucide.createIcons();
+                _0x1a = document.getElementById(_S.m);
+                _0x2b = document.getElementById(_S.c);
+                _0x3c = document.getElementById(_S.sb);
+                _0x4d = document.getElementById(_S.cp);
+                _0x5e = document.getElementById(_S.vc);
+                _0x6f = document.getElementById(_S.hc);
+                if (_0x6f) _0x7g = _0x6f.getContext('2d');
+                _0x8h = document.getElementById(_S.mm);
+                _0xResz();
+                window.addEventListener('resize', _0xResz);
+
+                _0x1a.addEventListener('error', (e) => {
+                    _0x1a.src = "https://modelviewer.dev/shared-assets/models/Astronaut.glb";
+                    _0xUpdS("ERR: SECURE PROT. LOADED");
+                });
+
+                document.getElementById('file-upload').addEventListener('change', (e) => {
+                    const f = e.target.files[0];
+                    if (f) {
+                        const u = URL.createObjectURL(f);
+                        _0x1a.src = u;
+                        _0x1a.alt = f.name;
+                        document.getElementById('modelNameDisplay').innerText = f.name.toUpperCase();
+                        _0xTrigScan();
+                        _0xUpdS("DATA UPLOADED");
+                    }
+                });
+            });
+
+            function _0xResz() {
+                if (_0x6f) {
+                    _0x6f.width = window.innerWidth;
+                    _0x6f.height = window.innerHeight;
+                }
+            }
+
+            window._0xTogPop = function() { _0x4d.classList.toggle(_S.v); }
+            window._0xTogCam = function() { document.getElementById('cameraWindow').classList.toggle(_S.v); }
+            window._0xReset = function() {
+                _0x1a.cameraOrbit = "45deg 55deg 105%";
+                _0x1a.cameraTarget = "0m 0m 0m";
+                _0xUpdS("SYSTEM RESET");
+            }
+            window._0xTrigUp = function() { document.getElementById('file-upload').click(); }
+
+            function _0xUpdS(t, a = true) {
+                _0x3c.innerText = t;
+                if(a) _0x3c.classList.add(_S.v);
+                else _0x3c.classList.remove(_S.v);
+            }
+
+            function _0xHiLite(id) {
+                document.querySelectorAll('.gesture-item').forEach(el => el.classList.remove(_S.a));
+                const el = document.getElementById(id);
+                if(el) { el.classList.add(_S.a); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+            }
+
+            function _0xTogMM() {
+                _0xDm = !_0xDm;
+                if(_0xDm) { _0x8h.classList.add(_S.v); _0xUpdS("MIND MAP: ON"); } 
+                else { _0x8h.classList.remove(_S.v); _0xUpdS("MIND MAP: OFF"); }
+            }
+            
+            function _0xTrigScan() {
+                _0x5e.classList.add(_S.s);
+                _0xUpdS("SCANNING...");
+                setTimeout(() => { _0x5e.classList.remove(_S.s); _0xUpdS("COMPLETE"); }, 3000);
+            }
+            
+            async function _0xCycCol() {
+                _0xHq = (_0xHq + 1) % _0xGp.length;
+                const c = _0xGp[_0xHq];
+                if (_0x1a.model && _0x1a.model.materials) {
+                    for (const m of _0x1a.model.materials) {
+                        try { await m.ensureLoaded(); m.pbrMetallicRoughness.setBaseColorFactor(c); } catch (e) { }
+                    }
+                }
+                _0xUpdS("PAINT: " + _0xHq);
+            }
+
+            function _0xLerp(s, e, a) { return (1 - a) * s + a * e; }
+
+            function _0xDetG(lm) {
+                const w = lm[0];
+                const ext = (t, p) => Math.hypot(lm[t].x - w.x, lm[t].y - w.y) > Math.hypot(lm[p].x - w.x, lm[p].y - w.y);
+                const th = ext(4, 2);
+                const i = ext(8, 6);
+                const m = ext(12, 10);
+                const r = ext(16, 14);
+                const p = ext(20, 18);
+
+                if (!i && !m && !r && !p) return 'FIST';
+                if (Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) < 0.05 && !m) return 'PINCH';
+                if (i && m && !r && !p) return 'PEACE';
+                if (th && !i && !m && !r && !p) return 'THUMB';
+                if (i && m && r && p) return 'OPEN';
+                return 'UNK';
+            }
+
+            function _0xProc(res) {
+                if (_0x7g && _0x6f) {
+                    _0x7g.clearRect(0, 0, _0x6f.width, _0x6f.height);
+                    _0x7g.save(); _0x7g.translate(_0x6f.width, 0); _0x7g.scale(-1, 1);
+                    if (res.multiHandLandmarks) {
+                        for (const l of res.multiHandLandmarks) {
+                            drawConnectors(_0x7g, l, HAND_CONNECTIONS, {color: '#00f3ff', lineWidth: 4});
+                            drawLandmarks(_0x7g, l, {color: '#ffffff', lineWidth: 2, radius: 4});
+                        }
+                    }
+                    _0x7g.restore();
+                }
+
+                const oc = document.getElementById('output_canvas');
+                if (oc) {
+                    const ctx = oc.getContext('2d');
+                    ctx.save(); ctx.clearRect(0, 0, oc.width, oc.height);
+                    ctx.drawImage(res.image, 0, 0, oc.width, oc.height);
+                    if (res.multiHandLandmarks) {
+                        for (const l of res.multiHandLandmarks) {
+                            drawConnectors(ctx, l, HAND_CONNECTIONS, {color: '#00f3ff', lineWidth: 2});
+                        }
+                    }
+                    ctx.restore();
+                }
+                
+                if (res.multiHandLandmarks && res.multiHandLandmarks.length > 0) {
+                    _0x1a.autoRotate = false;
+                    const n = Date.now();
+                    
+                    if (res.multiHandLandmarks.length === 2) {
+                        const h1 = res.multiHandLandmarks[0]; const h2 = res.multiHandLandmarks[1];
+                        const g1 = _0xDetG(h1); const g2 = _0xDetG(h2);
+
+                        if (g1 === 'OPEN' && g2 === 'OPEN') {
+                            _0xHiLite('g-2-zoom'); _0x2b.classList.add('mode-2hand');
+                            const d = Math.hypot(h1[8].x - h2[8].x, h1[8].y - h2[8].y);
+                            _0xAj = Math.max(10, Math.min(220 - (d * 300), 200));
+                            _0x1a.cameraOrbit = _0x1a.cameraOrbit.replace(/\s\d+%$/, ` ${_0xAj}%`);
+                            return;
+                        }
+                        if (Math.hypot(h1[0].x - h2[0].x, h1[0].y - h2[0].y) < 0.15) {
+                            _0xHiLite('g-cross');
+                            if (n - _0xCl > 2000) { _0xTogMM(); _0xCl = n; }
+                            return;
+                        }
+                        if (g1 === 'FIST' && g2 === 'FIST') {
+                            _0xHiLite('g-2-fist');
+                            const dy = h2[0].y - h1[0].y;
+                            if (Math.abs(dy) > 0.1) _0x1a.cameraOrbit = `${(dy > 0 ? 1 : -1) * n / 10}deg 55deg ${_0xAj}%`;
+                            return;
+                        }
+                    } 
+                    
+                    const lm = res.multiHandLandmarks[0];
+                    const g = _0xDetG(lm);
+                    const it = lm[8];
+
+                    _0x9i.x = _0xLerp(_0x9i.x, it.x, _0xBk);
+                    _0x9i.y = _0xLerp(_0x9i.y, it.y, _0xBk);
+
+                    const sx = (1 - _0x9i.x) * window.innerWidth;
+                    const sy = _0x9i.y * window.innerHeight;
+                    
+                    _0x2b.style.left = `${sx}px`; _0x2b.style.top = `${sy}px`;
+                    if (g !== 'PINCH') _0xEn = false;
+                    _0x2b.className = 'active'; 
+
+                    if(g === 'OPEN') {
+                        _0xHiLite('g-open'); _0xUpdS("ORBIT");
+                        _0x1a.cameraOrbit = `${((1 - _0x9i.x) * 360) - 180}deg ${_0x9i.y * 180}deg ${_0xAj}%`;
+                    } else if(g === 'FIST') {
+                        _0xHiLite('g-fist'); _0xUpdS("PAN"); _0x2b.classList.add('mode-grab');
+                        _0x1a.cameraTarget = `${-(_0x9i.x - 0.5) * 15}m ${(_0x9i.y - 0.5) * 15}m 0m`; 
+                    } else if(g === 'PINCH') {
+                        _0xHiLite('g-pinch'); _0x2b.classList.add('mode-zoom');
+                        if (!_0xEn) { _0xEn = true; _0xFo = lm[8].y; } 
+                        else {
+                            const dy = (lm[8].y - _0xFo) * -200; 
+                            if (Math.abs(dy) > 5) {
+                                _0xAj = Math.max(10, Math.min(_0xAj - (dy * 0.1), 200));
+                                _0x1a.cameraOrbit = _0x1a.cameraOrbit.replace(/\s\d+%$/, ` ${_0xAj}%`);
+                            }
+                        }
+                    } else if(g === 'PEACE') {
+                        _0xHiLite('g-peace');
+                        if (n - _0xCl > 1500) { _0xCycCol(); _0xCl = n; }
+                    } else {
+                        _0xUpdS("READY", false);
+                    }
+                } else {
+                    _0x2b.classList.remove('active'); _0xUpdS("NO SIGNAL", false);
+                }
+            }
+
+            window._0xInit = async function() {
+                const w = document.getElementById('welcomeScreen');
+                try {
+                    // Check for support first
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error("Browser API missing");
+                    }
+
+                    // PRE-CHECK PERMISSIONS
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                        stream.getTracks().forEach(track => track.stop());
+                    } catch (permErr) {
+                        throw permErr; 
+                    }
+
+                    const h = new Hands({locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+                    h.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+                    h.onResults(_0xProc);
+
+                    const v = document.getElementById('input_video');
+                    const c = new Camera(v, { onFrame: async () => { await h.send({image: v}); }, width: 320, height: 240 });
+                    
+                    await c.start();
+                    
+                    w.style.opacity = 0;
+                    setTimeout(() => { w.style.display = 'none'; _0xTogPop(); _0xUpdS("ONLINE"); }, 500);
+                    _0xResz();
+                    const cv = document.getElementById('output_canvas'); cv.width = 320; cv.height = 240;
+
+                } catch (e) {
+                    w.style.display = 'none';
+                    _0xTogPop();
+
+                    if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
+                         console.warn("Camera access denied. Switching to Manual Mode.");
+                         _0xUpdS("MANUAL MODE");
+                    } else {
+                         console.error(e);
+                         _0xUpdS("SYSTEM FAULT - MANUAL");
+                    }
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
